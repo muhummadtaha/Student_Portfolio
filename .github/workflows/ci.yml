@@ -1,5 +1,5 @@
 
-name: Deploy Website
+name: CI and CD
 
 on:
   push:
@@ -13,25 +13,40 @@ permissions:
   id-token: write
 
 jobs:
-  deploy:
+  CI:
+    name: Continuous Integration
     runs-on: ubuntu-latest
 
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Check HTML File
+        run: |
+          test -f index.html
+          echo "index.html exists"
+
+      - name: Validate HTML Structure
+        run: |
+          grep -Eiq '<html' index.html
+          grep -Eiq '<head' index.html
+          grep -Eiq '<body' index.html
+          grep -Eiq '</html>' index.html
+          echo "HTML checks passed"
+
+  CD:
+    name: Continuous Deployment
+    needs: CI
+    runs-on: ubuntu-latest
 
     steps:
-      - name: Get Code
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v4
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v5
 
-      - name: Upload Website
-        uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: .
 
-      - name: Deploy Website
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v4
+
